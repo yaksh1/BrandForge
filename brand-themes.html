@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brand Themes — Yaksh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: #0e0e0f;
+    color: #e8e8ec;
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* ─── SHELL ─────────────────────────────────────────────── */
+  .shell-nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(14,14,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 0 32px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .nav-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.08em;
+    margin-right: auto;
+  }
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+  }
+  .nav-tab {
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.45);
+    transition: all 0.18s;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.01em;
+  }
+  .nav-tab:hover { color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.06); }
+  .nav-tab.active { color: #fff; background: rgba(255,255,255,0.1); }
+  .copy-btn {
+    margin-left: 16px;
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.55);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s var(--ease-spring);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .copy-btn:hover { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.85); border-color: rgba(255,255,255,0.2); }
+  .copy-btn.copied { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3); color: #10B981; }
+  .theme-panel { display: none; padding-top: 56px; }
+  .theme-panel.active { display: block; }
+  /* ─── SHARED SECTION COMPONENTS ────────────────────────── */
+  .section-wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 72px 40px;
+  }
+  .sec-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .sec-heading {
+    font-size: clamp(32px, 5vw, 56px);
+    line-height: 1.05;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .sec-body {
+    font-size: 17px;
+    line-height: 1.75;
+    max-width: 580px;
+    margin-bottom: 32px;
+  }
+  .divider-line {
+    height: 1px;
+    opacity: 0.1;
+    margin: 0;
+  }
+  /* Grid */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 700px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+    .section-wrap { padding: 48px 24px; }
+  }
+  /* Swatch */
+  .swatch-block {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .swatch-fill { height: 72px; }
+  .swatch-info { padding: 10px 12px; }
+  .swatch-name { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .swatch-hex { font-size: 11px; font-family: 'DM Mono', monospace; opacity: 0.55; }
+  .swatch-role { font-size: 11px; opacity: 0.45; margin-top: 2px; }
+  /* Type specimen */
+  .type-specimen {
+    border-radius: 16px;
+    padding: 36px 40px;
+    margin-bottom: 16px;
+  }
+  /* Card */
+  .card {
+    border-radius: 16px;
+    padding: 28px;
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: transform 0.25s var(--ease-spring), box-shadow 0.25s;
+  }
+  .card:hover { transform: translateY(-4px); }
+  /* Voice card */
+  .voice-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .voice-card { border-radius: 14px; padding: 24px; }
+  .voice-card h4 { font-size: 13px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .voice-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .voice-card ul { list-style: none; }
+  .voice-card li { font-size: 13px; padding: 4px 0 4px 14px; position: relative; opacity: 0.7; line-height: 1.5; }
+  .voice-card li::before { content: '—'; position: absolute; left: 0; opacity: 0.4; }
+  /* Tone bars */
+  .tone-item { margin-bottom: 12px; }
+  .tone-label-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; }
+  .tone-track { height: 4px; border-radius: 2px; background: rgba(255,255,255,0.08); position: relative; }
+  .tone-fill { height: 100%; border-radius: 2px; }
+  .tone-thumb { width: 12px; height: 12px; border-radius: 50%; position: absolute; top: -4px; transform: translateX(-50%); border: 2px solid #0e0e0f; }
+  /* Pill tags */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    font-size: 12px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.55);
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .tag:hover { border-color: rgba(255,255,255,0.25); color: rgba(255,255,255,0.85); }
+  /* Motion table */
+  .motion-row { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; }
+  .motion-row:last-child { border-bottom: none; }
+  .motion-name { font-weight: 500; min-width: 110px; }
+  .motion-desc { flex: 1; opacity: 0.5; }
+  .motion-dur { font-family: 'DM Mono', monospace; font-size: 11px; opacity: 0.4; }
+  /* Principle cards */
+  .principle-card { border-radius: 14px; padding: 22px 24px; border: 1px solid rgba(255,255,255,0.05); }
+  .principle-card h4 { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .principle-card p { font-size: 13px; line-height: 1.6; opacity: 0.55; }
+  /* Logo surface */
+  .logo-surface { border-radius: 14px; padding: 20px 24px; display: flex; align-items: center; gap: 14px; border: 1px solid rgba(255,255,255,0.06); }
+  .logo-label { font-size: 13px; font-weight: 500; }
+  .logo-sublabel { font-size: 11px; opacity: 0.4; margin-top: 2px; }
+  /* Section header spacing */
+  .section-header { margin-bottom: 36px; }
+  .section-header .label { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.4; margin-bottom: 8px; }
+  .section-header h2 { font-size: 22px; font-weight: 500; }
+  /* ═══════════════════════════════════════════════════════
+     THEME 1 — MAKERPAGE
+  ═══════════════════════════════════════════════════════ */
+  #maker { background: #110f0c; }
+  #maker .hero {
+    min-height: 440px;
+    display: flex;
+    align-items: center;
+    background:
+      radial-gradient(ellipse 60% 80% at 70% 50%, rgba(184,98,42,0.12) 0%, transparent 70%),
+      #110f0c;
+    position: relative;
+    overflow: hidden;
+  }
+  #maker .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+  }
+  #maker .hero-content { position: relative; }
+  #maker .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #B8622A;
+    margin-bottom: 16px;
+    display: block;
+  }
+  #maker .hero-headline {
+    font-family: 'Lora', serif;
+    font-size: clamp(40px, 6vw, 68px);
+    font-weight: 400;
+    line-height: 1.08;
+    color: #F5F1EA;
+    margin-bottom: 20px;
+  }
+  #maker .hero-headline em { font-style: italic; color: #B8622A; }
+  #maker .hero-body {
+    font-size: 17px;
+    color: rgba(245,241,234,0.55);
+    line-height: 1.75;
+    max-width: 520px;
+    margin-bottom: 36px;
+  }
+  #maker .btn-primary {
+    background: #B8622A;
+    color: #F5F1EA;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 28px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s var(--ease-spring);
+    letter-spacing: 0.01em;
+  }
+  #maker .btn-primary:hover { background: #8C4A1E; transform: translateY(-2px); }
+  #maker .swatch-block .swatch-info { background: #1A1612; }
+  #maker .swatch-block .swatch-name { color: #F5F1EA; }
+  #maker .card { background: #1A1612; }
+  #maker .card:hover { box-shadow: 0 20px 60px rgba(184,98,42,0.15); }
+  #maker .voice-card { background: #1A1612; }
+  #maker .tone-track { background: rgba(245,241,234,0.07); }
+  #maker .principle-card { background: #1A1612; }
+  #maker .principle-card h4 { color: #F5F1EA; }
+  #maker .tag { background: #1A1612; }
+  #maker .logo-surface { background: #1A1612; }
+  #maker .type-specimen { background: #1A1612; }
+  #maker .type-serif { font-family: 'Lora', serif; }
+  /* Product card mockup */
+  #maker .product-card {
+    background: #1E1914;
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid rgba(184,98,42,0.2);
+    transition: all 0.25s var(--ease-spring);
+  }
+  #maker .product-card:hover { border-color: rgba(184,98,42,0.5); transform: translateY(-3px); }
+  #maker .mrr-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(74,124,110,0.2);
+    border: 1px solid rgba(74,124,110,0.4);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: #4A7C6E;
+    font-weight: 500;
+  }
+  #maker .status-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: #4A7C6E;
+  }
+  #maker .status-live::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #4A7C6E;
+    animation: pulse-green 2s infinite;
+  }
+  @keyframes pulse-green {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  #maker .section-divider { background: rgba(184,98,42,0.15); }
+  /* ═══════════════════════════════════════════════════════
+     THEME 2 — MENTIONPULSE
+  ═══════════════════════════════════════════════════════ */
+  #mention { background: #0d1117; }
+  #mention .hero {
+    min-height: 440px;
+    display: flex;
+    align-items: center;
+    background:
+      radial-gradient(ellipse 55% 70% at 60% 40%, rgba(59,91,219,0.14) 0%, transparent 70%),
+      #0d1117;
+    position: relative;
+    overflow: hidden;
+  }
+  #mention .hero-radar {
+    position: absolute;
+    right: 10%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 320px;
+    height: 320px;
+    opacity: 0.12;
+    pointer-events: none;
+  }
+  #mention .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #3B5BDB;
+    margin-bottom: 16px;
+    display: block;
+  }
+  #mention .hero-headline {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(38px, 5.5vw, 64px);
+    font-weight: 600;
+    line-height: 1.08;
+    color: #EEF2FF;
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+  #mention .hero-headline span { color: #3B5BDB; }
+  #mention .hero-body {
+    font-size: 17px;
+    color: rgba(238,242,255,0.5);
+    line-height: 1.75;
+    max-width: 500px;
+    margin-bottom: 36px;
+  }
+  #mention .btn-primary {
+    background: #3B5BDB;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 28px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s var(--ease-spring);
+  }
+  #mention .btn-primary:hover { background: #2645C2; transform: translateY(-2px); }
+  #mention .swatch-block .swatch-info { background: #141926; }
+  #mention .swatch-block .swatch-name { color: #EEF2FF; }
+  #mention .card { background: #141926; }
+  #mention .card:hover { box-shadow: 0 20px 60px rgba(59,91,219,0.15); }
+  #mention .voice-card { background: #141926; }
+  #mention .tone-track { background: rgba(238,242,255,0.06); }
+  #mention .principle-card { background: #141926; }
+  #mention .principle-card h4 { color: #EEF2FF; }
+  #mention .tag { background: #141926; }
+  #mention .logo-surface { background: #141926; }
+  #mention .type-specimen { background: #141926; }
+  /* Mention widget mockup */
+  #mention .widget-card {
+    background: #141926;
+    border: 1px solid rgba(59,91,219,0.2);
+    border-radius: 14px;
+    padding: 16px 18px;
+    transition: all 0.2s var(--ease-spring);
+  }
+  #mention .widget-card:hover { border-color: rgba(59,91,219,0.5); transform: translateY(-3px); }
+  #mention .source-badge {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  #mention .badge-pos { background: rgba(12,158,110,0.15); color: #0C9E6E; border: 1px solid rgba(12,158,110,0.3); }
+  #mention .badge-neu { background: rgba(224,123,57,0.15); color: #E07B39; border: 1px solid rgba(224,123,57,0.3); }
+  #mention .radar-pulse {
+    animation: radar 2.5s ease-in-out infinite;
+  }
+  @keyframes radar {
+    0% { opacity: 0.3; transform: scale(0.9); }
+    50% { opacity: 0.12; transform: scale(1); }
+    100% { opacity: 0.3; transform: scale(0.9); }
+  }
+  #mention .section-divider { background: rgba(59,91,219,0.15); }
+  /* ═══════════════════════════════════════════════════════
+     THEME 3 — DENTAL
+  ═══════════════════════════════════════════════════════ */
+  #dental { background: #FFFBF5; color: #1A1A1A; }
+  #dental .tag { color: rgba(0,0,0,0.45); border-color: rgba(0,0,0,0.1); background: #F5EFE6; }
+  #dental .tag:hover { border-color: rgba(0,0,0,0.25); color: #1A1A1A; }
+  #dental .hero {
+    min-height: 460px;
+    display: flex;
+    align-items: center;
+    background:
+      radial-gradient(ellipse 70% 60% at 80% 50%, rgba(27,67,50,0.06) 0%, transparent 70%),
+      #FFFBF5;
+    position: relative;
+    overflow: hidden;
+  }
+  #dental .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.03;
+    pointer-events: none;
+  }
+  #dental .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #C9A84C;
+    margin-bottom: 18px;
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+  }
+  #dental .hero-headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(42px, 6vw, 72px);
+    font-weight: 600;
+    line-height: 0.98;
+    color: #1B4332;
+    margin-bottom: 22px;
+    letter-spacing: -0.01em;
+  }
+  #dental .hero-headline em { font-style: italic; color: #40916C; }
+  #dental .hero-body {
+    font-size: 17px;
+    color: #4A5568;
+    line-height: 1.75;
+    max-width: 500px;
+    margin-bottom: 36px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  #dental .btn-primary {
+    background: #1B4332;
+    color: #FFFBF5;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 32px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.25s var(--ease-spring);
+    letter-spacing: 0.01em;
+  }
+  #dental .btn-primary:hover {
+    background: #2D6A4F;
+    transform: translateY(-2px);
+    box-shadow: 0 15px 40px rgba(27,67,50,0.3);
+  }
+  #dental .swatch-block { border-color: rgba(0,0,0,0.08); }
+  #dental .swatch-block .swatch-info { background: #F5EFE6; }
+  #dental .swatch-block .swatch-name { color: #1A1A1A; }
+  #dental .swatch-block .swatch-hex { color: #4A5568; opacity: 0.7; }
+  #dental .swatch-block .swatch-role { color: #4A5568; opacity: 0.6; }
+  #dental .card {
+    background: #fff;
+    border-color: rgba(0,0,0,0.07);
+    box-shadow: 0 8px 30px rgba(27,67,50,0.06);
+    color: #1A1A1A;
+  }
+  #dental .card:hover { box-shadow: 0 20px 60px rgba(27,67,50,0.18); }
+  #dental .voice-card { background: #F5EFE6; border: 1px solid rgba(0,0,0,0.06); }
+  #dental .voice-card h4 { color: #1A1A1A; }
+  #dental .voice-card li { color: #4A5568; }
+  #dental .tone-track { background: rgba(0,0,0,0.08); }
+  #dental .tone-thumb { border-color: #FFFBF5; }
+  #dental .principle-card { background: #F5EFE6; border-color: rgba(0,0,0,0.06); }
+  #dental .principle-card h4 { color: #1B4332; }
+  #dental .principle-card p { color: #4A5568; }
+  #dental .logo-surface { background: #F5EFE6; border-color: rgba(0,0,0,0.08); }
+  #dental .logo-label { color: #1A1A1A; }
+  #dental .logo-sublabel { color: #9CA3AF; }
+  #dental .type-specimen { background: #F5EFE6; border-color: rgba(0,0,0,0.08); }
+  #dental .section-header .label { color: #9CA3AF; }
+  #dental .section-header h2 { color: #1A1A1A; }
+  #dental .divider-line { background: #1A1A1A; }
+  #dental .motion-row { border-bottom-color: rgba(0,0,0,0.06); color: #1A1A1A; }
+  #dental .motion-name { color: #1A1A1A; }
+  #dental .motion-desc { color: #4A5568; }
+  #dental .motion-dur { color: #9CA3AF; }
+  #dental .section-divider { background: rgba(27,67,50,0.12); }
+  /* Location chips */
+  #dental .loc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 16px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    border: 1px solid rgba(0,0,0,0.08);
+    background: #fff;
+    color: #1A1A1A;
+    box-shadow: 0 2px 8px rgba(27,67,50,0.08);
+  }
+  #dental .loc-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  /* Type classes for dental */
+  #dental .type-display { font-family: 'Cormorant Garamond', serif; color: #1A1A1A; }
+  #dental .type-body { font-family: 'DM Sans', sans-serif; color: #4A5568; }
+  #dental .type-label-style { font-family: 'DM Sans', sans-serif; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: #C9A84C; }
+  #dental .section-wrap { color: #1A1A1A; }
+  /* Dark section for dental */
+  #dental .section-dark {
+    background: #1B4332;
+    color: #FFFBF5;
+  }
+  #dental .section-dark .sec-eyebrow { color: #C9A84C; }
+  #dental .section-dark .sec-heading { color: #FFFBF5; }
+  #dental .section-dark .sec-body { color: rgba(255,251,245,0.65); }
+  #dental .section-dark .section-header .label { color: rgba(255,251,245,0.4); }
+  #dental .section-dark .section-header h2 { color: #FFFBF5; }
+  #dental .section-dark .tag { background: rgba(255,251,245,0.08); border-color: rgba(255,251,245,0.1); color: rgba(255,251,245,0.55); }
+  #dental .section-dark .tag:hover { border-color: rgba(255,251,245,0.3); color: #FFFBF5; }
+  #dental .section-dark .motion-row { border-bottom-color: rgba(255,251,245,0.08); color: #FFFBF5; }
+  #dental .section-dark .motion-name { color: #FFFBF5; }
+  #dental .section-dark .motion-desc { color: rgba(255,251,245,0.5); }
+  #dental .section-dark .motion-dur { color: rgba(255,251,245,0.3); }
+  #dental .section-dark .principle-card { background: rgba(255,251,245,0.06); border-color: rgba(255,251,245,0.08); }
+  #dental .section-dark .principle-card h4 { color: #FFFBF5; }
+  #dental .section-dark .principle-card p { color: rgba(255,251,245,0.55); }
+  /* ─── ANIMATIONS ─────────────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate { animation: fadeUp 0.7s var(--ease-out) forwards; opacity: 0; }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+  .delay-5 { animation-delay: 0.5s; }
+</style>
+</head>
+<body>
+<!-- ─── NAV ─────────────────────────────────────────────── -->
+<nav class="shell-nav">
+  <span class="nav-logo">brand-themes.html</span>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTheme('maker', this)">MakerPage</button>
+    <button class="nav-tab" onclick="showTheme('mention', this)">MentionPulse</button>
+    <button class="nav-tab" onclick="showTheme('dental', this)">Dental</button>
+  </div>
+  <button class="copy-btn" onclick="copyBrandMD(this)">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    Copy as MD
+  </button>
+</nav>
+<!-- ═══════════════════════════════════════════════════════
+     THEME 1 — MAKERPAGE
+═══════════════════════════════════════════════════════ -->
+<div id="maker" class="theme-panel active">
+  <!-- Hero -->
+  <div class="hero">
+    <div class="section-wrap hero-content">
+      <span class="hero-eyebrow animate">For indie makers</span>
+      <h1 class="hero-headline animate delay-1">Your entire builder<br>portfolio. <em>One link.</em></h1>
+      <p class="hero-body animate delay-2">Verified MRR, live status, and a follow button — all on one clean page. Built for the people building in public.</p>
+      <button class="btn-primary animate delay-3">Claim your page →</button>
+    </div>
+  </div>
+  <!-- Product card mockup -->
+  <div class="section-wrap">
+    <div class="section-header animate">
+      <div class="label" style="color:#B8622A;">Product cards</div>
+      <h2 style="color:#F5F1EA;">What your page looks like</h2>
+    </div>
+    <div class="grid-3" style="margin-bottom:48px;">
+      <div class="product-card animate delay-1">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+          <div style="width:36px;height:36px;background:#B8622A;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;">⚡</div>
+          <span class="status-live">Live</span>
+        </div>
+        <div style="font-family:'Lora',serif;font-size:16px;color:#F5F1EA;margin-bottom:6px;">FlexMRR</div>
+        <div style="font-size:12px;color:#9E9080;margin-bottom:14px;">Verified revenue transparency for startups</div>
+        <span class="mrr-badge">✓ $1,240/mo</span>
+      </div>
+      <div class="product-card animate delay-2">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+          <div style="width:36px;height:36px;background:#7A6BAE;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;">🔗</div>
+          <span class="status-live">Live</span>
+        </div>
+        <div style="font-family:'Lora',serif;font-size:16px;color:#F5F1EA;margin-bottom:6px;">MakerPage</div>
+        <div style="font-size:12px;color:#9E9080;margin-bottom:14px;">Link-in-bio for indie makers</div>
+        <span class="mrr-badge">✓ $360/mo</span>
+      </div>
+      <div class="product-card animate delay-3">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+          <div style="width:36px;height:36px;background:#3A3530;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;">🏗️</div>
+          <span style="font-size:11px;color:#9E9080;display:flex;align-items:center;gap:5px;"><span style="width:6px;height:6px;border-radius:50%;background:#9E9080;display:inline-block;"></span>Building</span>
+        </div>
+        <div style="font-family:'Lora',serif;font-size:16px;color:#F5F1EA;margin-bottom:6px;">ApproveIt</div>
+        <div style="font-size:12px;color:#9E9080;margin-bottom:14px;">Client approvals without the email thread</div>
+        <span style="font-size:11px;font-family:'DM Mono',monospace;color:#9E9080;">Pre-launch</span>
+      </div>
+    </div>
+    <div class="divider-line" style="background:rgba(184,98,42,0.15);margin-bottom:48px;"></div>
+    <!-- Colors -->
+    <div class="section-header animate">
+      <div class="label" style="color:#B8622A;">Color system</div>
+      <h2 style="color:#F5F1EA;">Warm earth palette</h2>
+    </div>
+    <div class="grid-4" style="margin-bottom:48px;">
+      <div class="swatch-block animate delay-1"><div class="swatch-fill" style="background:#B8622A;"></div><div class="swatch-info"><div class="swatch-name">Maker Amber</div><div class="swatch-hex">#B8622A</div><div class="swatch-role">Primary · CTAs</div></div></div>
+      <div class="swatch-block animate delay-2"><div class="swatch-fill" style="background:#8C4A1E;"></div><div class="swatch-info"><div class="swatch-name">Deep Ember</div><div class="swatch-hex">#8C4A1E</div><div class="swatch-role">Hover states</div></div></div>
+      <div class="swatch-block animate delay-3"><div class="swatch-fill" style="background:#4A7C6E;"></div><div class="swatch-info"><div class="swatch-name">Verified Teal</div><div class="swatch-hex">#4A7C6E</div><div class="swatch-role">MRR · Live status</div></div></div>
+      <div class="swatch-block animate delay-4"><div class="swatch-fill" style="background:#7A6BAE;"></div><div class="swatch-info"><div class="swatch-name">Builder Purple</div><div class="swatch-hex">#7A6BAE</div><div class="swatch-role">Subscribe CTA</div></div></div>
+      <div class="swatch-block animate"><div class="swatch-fill" style="background:#F5F1EA;"></div><div class="swatch-info"><div class="swatch-name">Linen</div><div class="swatch-hex">#F5F1EA</div><div class="swatch-role">Canvas bg</div></div></div>
+      <div class="swatch-block animate delay-1"><div class="swatch-fill" style="background:#1C1A17;"></div><div class="swatch-info"><div class="swatch-name">Ink</div><div class="swatch-hex">#1C1A17</div><div class="swatch-role">Primary text</div></div></div>
+      <div class="swatch-block animate delay-2"><div class="swatch-fill" style="background:#E8E0D0;"></div><div class="swatch-info"><div class="swatch-name">Warm Stone</div><div class="swatch-hex">#E8E0D0</div><div class="swatch-role">Borders</div></div></div>
+      <div class="swatch-block animate delay-3"><div class="swatch-fill" style="background:#9E9080;"></div><div class="swatch-info"><div class="swatch-name">Dusk</div><div class="swatch-hex">#9E9080</div><div class="swatch-role">Muted text</div></div></div>
+    </div>
+    <div class="divider-line" style="background:rgba(184,98,42,0.15);margin-bottom:48px;"></div>
+    <!-- Typography -->
+    <div class="section-header animate">
+      <div class="label" style="color:#B8622A;">Typography</div>
+      <h2 style="color:#F5F1EA;">Lora + DM Sans</h2>
+    </div>
+    <div class="type-specimen animate delay-1" style="margin-bottom:12px;">
+      <div style="font-size:11px;color:#B8622A;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;margin-bottom:8px;">Display · Lora Serif · 400</div>
+      <div style="font-family:'Lora',serif;font-size:32px;color:#F5F1EA;line-height:1.15;">Your builder portfolio,<br><em style="color:#B8622A;">beautifully verified.</em></div>
+    </div>
+    <div class="type-specimen animate delay-2" style="margin-bottom:12px;">
+      <div style="font-size:11px;color:#B8622A;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;margin-bottom:8px;">Body · DM Sans · 400</div>
+      <div style="font-size:16px;color:rgba(245,241,234,0.65);line-height:1.75;">Show verified MRR, live product status, and let people follow your journey — all without a personal website. Built for the people building in public.</div>
+    </div>
+    <div class="type-specimen animate delay-3">
+      <div style="font-size:11px;color:#B8622A;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;margin-bottom:8px;">Badge · DM Mono · 500</div>
+      <div style="font-family:'DM Mono',monospace;font-size:14px;color:#4A7C6E;">✓ $1,240/mo · verified via Stripe · 3 products · 284 subscribers</div>
+    </div>
+    <div class="divider-line" style="background:rgba(184,98,42,0.15);margin:48px 0;"></div>
+    <!-- Voice -->
+    <div class="section-header animate">
+      <div class="label" style="color:#B8622A;">Brand voice</div>
+      <h2 style="color:#F5F1EA;">Founder-to-founder</h2>
+    </div>
+    <div class="voice-row animate delay-1">
+      <div class="voice-card">
+        <h4 style="color:#F5F1EA;"><span class="voice-dot" style="background:#B8622A;"></span> It is</h4>
+        <ul>
+          <li style="color:rgba(245,241,234,0.65);">Founder-to-founder warm</li>
+          <li style="color:rgba(245,241,234,0.65);">Direct and jargon-free</li>
+          <li style="color:rgba(245,241,234,0.65);">Proud but not boastful</li>
+          <li style="color:rgba(245,241,234,0.65);">Transparency-first</li>
+          <li style="color:rgba(245,241,234,0.65);">Quietly confident</li>
+        </ul>
+      </div>
+      <div class="voice-card">
+        <h4 style="color:#F5F1EA;"><span class="voice-dot" style="background:#9E9080;"></span> It's not</h4>
+        <ul>
+          <li style="color:rgba(245,241,234,0.65);">Startup hype or buzzwords</li>
+          <li style="color:rgba(245,241,234,0.65);">Influencer-adjacent</li>
+          <li style="color:rgba(245,241,234,0.65);">Corporate or stiff</li>
+          <li style="color:rgba(245,241,234,0.65);">Cluttered or loud</li>
+          <li style="color:rgba(245,241,234,0.65);">Fake urgency</li>
+        </ul>
+      </div>
+    </div>
+    <!-- Tone bars -->
+    <div class="animate delay-2" style="margin-bottom:48px;">
+      <div class="tone-item"><div class="tone-label-row"><span style="color:#F5F1EA;">Warmth</span><span style="color:#9E9080;">High</span></div><div class="tone-track"><div class="tone-fill" style="width:82%;background:#B8622A;"></div><div class="tone-thumb" style="left:82%;background:#B8622A;"></div></div></div>
+      <div class="tone-item"><div class="tone-label-row"><span style="color:#F5F1EA;">Transparency</span><span style="color:#9E9080;">Very High</span></div><div class="tone-track"><div class="tone-fill" style="width:92%;background:#4A7C6E;"></div><div class="tone-thumb" style="left:92%;background:#4A7C6E;"></div></div></div>
+      <div class="tone-item"><div class="tone-label-row"><span style="color:#F5F1EA;">Formality</span><span style="color:#9E9080;">Low–Medium</span></div><div class="tone-track"><div class="tone-fill" style="width:30%;background:#B8622A;"></div><div class="tone-thumb" style="left:30%;background:#B8622A;"></div></div></div>
+      <div class="tone-item"><div class="tone-label-row"><span style="color:#F5F1EA;">Community feel</span><span style="color:#9E9080;">High</span></div><div class="tone-track"><div class="tone-fill" style="width:78%;background:#7A6BAE;"></div><div class="tone-thumb" style="left:78%;background:#7A6BAE;"></div></div></div>
+    </div>
+    <!-- Design principles -->
+    <div class="section-header animate">
+      <div class="label" style="color:#B8622A;">Design principles</div>
+      <h2 style="color:#F5F1EA;">Why it looks this way</h2>
+    </div>
+    <div class="grid-2 animate delay-1" style="margin-bottom:48px;">
+      <div class="principle-card"><h4>Maker-native warmth</h4><p>Warm sand and ember tones replace cold tech blues. Feels like a workshop, not a SaaS dashboard.</p></div>
+      <div class="principle-card"><h4>Verified by default</h4><p>Teal only appears when Stripe confirms the MRR. No badge without proof. Trust through restraint.</p></div>
+      <div class="principle-card"><h4>Portfolio, not profile</h4><p>Lora serif grounds the page in craft. This is a body of work, not just a social handle.</p></div>
+      <div class="principle-card"><h4>Generous whitespace</h4><p>Each product card breathes. Crowding would undercut the calm credibility the brand is built on.</p></div>
+    </div>
+    <!-- Keywords -->
+    <div class="section-header animate">
+      <div class="label" style="color:#B8622A;">Brand keywords</div>
+    </div>
+    <div class="tags animate delay-1">
+      <span class="tag" style="background:#1A1612;border-color:rgba(184,98,42,0.2);color:rgba(245,241,234,0.5);">Warm</span>
+      <span class="tag" style="background:#1A1612;border-color:rgba(184,98,42,0.2);color:rgba(245,241,234,0.5);">Transparent</span>
+      <span class="tag" style="background:#1A1612;border-color:rgba(184,98,42,0.2);color:rgba(245,241,234,0.5);">Builder-native</span>
+      <span class="tag" style="background:#1A1612;border-color:rgba(184,98,42,0.2);color:rgba(245,241,234,0.5);">Verified</span>
+      <span class="tag" style="background:#1A1612;border-color:rgba(184,98,42,0.2);color:rgba(245,241,234,0.5);">Understated</span>
+      <span class="tag" style="background:#1A1612;border-color:rgba(184,98,42,0.2);color:rgba(245,241,234,0.5);">Portfolio</span>
+      <span class="tag" style="background:#1A1612;border-color:rgba(184,98,42,0.2);color:rgba(245,241,234,0.5);">Craft</span>
+      <span class="tag" style="background:#1A1612;border-color:rgba(184,98,42,0.2);color:rgba(245,241,234,0.5);">No hype</span>
+      <span class="tag" style="background:#1A1612;border-color:rgba(184,98,42,0.2);color:rgba(245,241,234,0.5);">In public</span>
+    </div>
+    <div style="height:80px;"></div>
+  </div>
+</div>
+<!-- ═══════════════════════════════════════════════════════
+     THEME 2 — MENTIONPULSE
+═══════════════════════════════════════════════════════ -->
+<div id="mention" class="theme-panel">
+  <div class="hero">
+    <svg class="hero-radar" viewBox="0 0 320 320" fill="none">
+      <circle cx="160" cy="160" r="140" stroke="#3B5BDB" stroke-width="1" class="radar-pulse"/>
+      <circle cx="160" cy="160" r="100" stroke="#3B5BDB" stroke-width="1" class="radar-pulse" style="animation-delay:0.4s;"/>
+      <circle cx="160" cy="160" r="60" stroke="#3B5BDB" stroke-width="1" class="radar-pulse" style="animation-delay:0.8s;"/>
+      <line x1="160" y1="160" x2="280" y2="80" stroke="#3B5BDB" stroke-width="1.5"/>
+      <circle cx="160" cy="160" r="5" fill="#3B5BDB"/>
+    </svg>
+    <div class="section-wrap" style="position:relative;">
+      <span class="hero-eyebrow animate">Zero manual work</span>
+      <h1 class="hero-headline animate delay-1">The internet is already<br>your best <span>salesperson.</span></h1>
+      <p class="hero-body animate delay-2">MentionPulse finds every blog post, Reddit thread, and YouTube review mentioning your product — then turns them into a live widget on your site.</p>
+      <button class="btn-primary animate delay-3">Start free →</button>
+    </div>
+  </div>
+  <div class="section-wrap">
+    <!-- Widget mockup -->
+    <div class="section-header animate">
+      <div class="label" style="color:#3B5BDB;">Widget preview</div>
+      <h2 style="color:#EEF2FF;">What visitors see on your site</h2>
+    </div>
+    <div class="grid-3" style="margin-bottom:48px;">
+      <div class="widget-card animate delay-1">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span style="font-size:12px;color:#8896C8;font-family:'DM Mono',monospace;">reddit.com</span>
+          <span class="source-badge badge-pos">positive</span>
+        </div>
+        <p style="font-size:13px;color:#EEF2FF;line-height:1.6;margin-bottom:10px;">"This tool saved me hours every week. The widget is clean and clients love seeing the social proof."</p>
+        <div style="font-size:11px;color:#8896C8;font-family:'DM Mono',monospace;">2 hours ago · r/SaaS</div>
+      </div>
+      <div class="widget-card animate delay-2">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span style="font-size:12px;color:#8896C8;font-family:'DM Mono',monospace;">medium.com</span>
+          <span class="source-badge badge-pos">positive</span>
+        </div>
+        <p style="font-size:13px;color:#EEF2FF;line-height:1.6;margin-bottom:10px;">"Finally a tool that finds organic mentions automatically. Set it up once, it just runs."</p>
+        <div style="font-size:11px;color:#8896C8;font-family:'DM Mono',monospace;">1 day ago · Article</div>
+      </div>
+      <div class="widget-card animate delay-3">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span style="font-size:12px;color:#8896C8;font-family:'DM Mono',monospace;">twitter.com</span>
+          <span class="source-badge badge-neu">neutral</span>
+        </div>
+        <p style="font-size:13px;color:#EEF2FF;line-height:1.6;margin-bottom:10px;">"Just embedded MentionPulse on our landing page. Interesting concept — let's see how it converts."</p>
+        <div style="font-size:11px;color:#8896C8;font-family:'DM Mono',monospace;">3 days ago · Tweet</div>
+      </div>
+    </div>
+    <div class="divider-line" style="background:rgba(59,91,219,0.2);margin-bottom:48px;"></div>
+    <!-- Colors -->
+    <div class="section-header animate">
+      <div class="label" style="color:#3B5BDB;">Color system</div>
+      <h2 style="color:#EEF2FF;">Signal-clear palette</h2>
+    </div>
+    <div class="grid-4" style="margin-bottom:48px;">
+      <div class="swatch-block animate delay-1"><div class="swatch-fill" style="background:#3B5BDB;"></div><div class="swatch-info"><div class="swatch-name" style="color:#EEF2FF;">Pulse Blue</div><div class="swatch-hex">#3B5BDB</div><div class="swatch-role">Primary · CTAs</div></div></div>
+      <div class="swatch-block animate delay-2"><div class="swatch-fill" style="background:#2645C2;"></div><div class="swatch-info"><div class="swatch-name" style="color:#EEF2FF;">Deep Signal</div><div class="swatch-hex">#2645C2</div><div class="swatch-role">Hover states</div></div></div>
+      <div class="swatch-block animate delay-3"><div class="swatch-fill" style="background:#0C9E6E;"></div><div class="swatch-info"><div class="swatch-name" style="color:#EEF2FF;">Verified Green</div><div class="swatch-hex">#0C9E6E</div><div class="swatch-role">Positive sentiment</div></div></div>
+      <div class="swatch-block animate delay-4"><div class="swatch-fill" style="background:#E07B39;"></div><div class="swatch-info"><div class="swatch-name" style="color:#EEF2FF;">Alert Amber</div><div class="swatch-hex">#E07B39</div><div class="swatch-role">Neutral sentiment</div></div></div>
+      <div class="swatch-block animate"><div class="swatch-fill" style="background:#F5F6FF;"></div><div class="swatch-info"><div class="swatch-name" style="color:#13151A;">Cloud White</div><div class="swatch-hex">#F5F6FF</div><div class="swatch-role">Light canvas</div></div></div>
+      <div class="swatch-block animate delay-1"><div class="swatch-fill" style="background:#13151A;"></div><div class="swatch-info"><div class="swatch-name" style="color:#EEF2FF;">Midnight</div><div class="swatch-hex">#13151A</div><div class="swatch-role">Dark bg</div></div></div>
+      <div class="swatch-block animate delay-2"><div class="swatch-fill" style="background:#E0E6FF;"></div><div class="swatch-info"><div class="swatch-name" style="color:#13151A;">Mist</div><div class="swatch-hex">#E0E6FF</div><div class="swatch-role">Borders · fills</div></div></div>
+      <div class="swatch-block animate delay-3"><div class="swatch-fill" style="background:#8896C8;"></div><div class="swatch-info"><div class="swatch-name" style="color:#EEF2FF;">Slate</div><div class="swatch-hex">#8896C8</div><div class="swatch-role">Muted · metadata</div></div></div>
+    </div>
+    <div class="divider-line" style="background:rgba(59,91,219,0.2);margin-bottom:48px;"></div>
+    <!-- Typography -->
+    <div class="section-header animate">
+      <div class="label" style="color:#3B5BDB;">Typography</div>
+      <h2 style="color:#EEF2FF;">Outfit + DM Sans</h2>
+    </div>
+    <div class="type-specimen animate delay-1" style="margin-bottom:12px;">
+      <div style="font-size:11px;color:#3B5BDB;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;margin-bottom:8px;">Display · Outfit · 600</div>
+      <div style="font-family:'Outfit',sans-serif;font-size:32px;color:#EEF2FF;line-height:1.1;font-weight:600;letter-spacing:-0.02em;">Your product is being talked about.<br><span style="color:#3B5BDB;">Are you listening?</span></div>
+    </div>
+    <div class="type-specimen animate delay-2" style="margin-bottom:12px;">
+      <div style="font-size:11px;color:#3B5BDB;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;margin-bottom:8px;">Body · DM Sans · 400</div>
+      <div style="font-size:16px;color:rgba(238,242,255,0.55);line-height:1.75;">We crawl the open web so you don't have to. One embed, infinite social proof. No manual imports, no asking customers for reviews.</div>
+    </div>
+    <div class="type-specimen animate delay-3">
+      <div style="font-size:11px;color:#3B5BDB;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;margin-bottom:8px;">Widget · DM Mono · 400</div>
+      <div style="font-family:'DM Mono',monospace;font-size:13px;color:#8896C8;">reddit.com · positive · 2h ago · r/SaaS · 847 upvotes</div>
+    </div>
+    <div class="divider-line" style="background:rgba(59,91,219,0.2);margin:48px 0;"></div>
+    <!-- Voice -->
+    <div class="section-header animate">
+      <div class="label" style="color:#3B5BDB;">Brand voice</div>
+      <h2 style="color:#EEF2FF;">Signal over noise</h2>
+    </div>
+    <div class="voice-row animate delay-1">
+      <div class="voice-card">
+        <h4 style="color:#EEF2FF;"><span class="voice-dot" style="background:#3B5BDB;"></span> It is</h4>
+        <ul>
+          <li style="color:rgba(238,242,255,0.6);">Clarity-first, no jargon</li>
+          <li style="color:rgba(238,242,255,0.6);">Quietly confident</li>
+          <li style="color:rgba(238,242,255,0.6);">Founder-empathetic</li>
+          <li style="color:rgba(238,242,255,0.6);">Proof over promises</li>
+          <li style="color:rgba(238,242,255,0.6);">Warm and direct</li>
+        </ul>
+      </div>
+      <div class="voice-card">
+        <h4 style="color:#EEF2FF;"><span class="voice-dot" style="background:#8896C8;"></span> It's not</h4>
+        <ul>
+          <li style="color:rgba(238,242,255,0.6);">Enterprise cold</li>
+          <li style="color:rgba(238,242,255,0.6);">Growth-hacker hype</li>
+          <li style="color:rgba(238,242,255,0.6);">Surveillance-adjacent</li>
+          <li style="color:rgba(238,242,255,0.6);">Buzzword-heavy</li>
+          <li style="color:rgba(238,242,255,0.6);">Pushy or salesy</li>
+        </ul>
+      </div>
+    </div>
+    <div class="animate delay-2" style="margin-bottom:48px;">
+      <div class="tone-item"><div class="tone-label-row"><span style="color:#EEF2FF;">Warmth</span><span style="color:#8896C8;">High</span></div><div class="tone-track"><div class="tone-fill" style="width:78%;background:#3B5BDB;"></div><div class="tone-thumb" style="left:78%;background:#3B5BDB;"></div></div></div>
+      <div class="tone-item"><div class="tone-label-row"><span style="color:#EEF2FF;">Confidence</span><span style="color:#8896C8;">High</span></div><div class="tone-track"><div class="tone-fill" style="width:80%;background:#3B5BDB;"></div><div class="tone-thumb" style="left:80%;background:#3B5BDB;"></div></div></div>
+      <div class="tone-item"><div class="tone-label-row"><span style="color:#EEF2FF;">Formality</span><span style="color:#8896C8;">Low–Medium</span></div><div class="tone-track"><div class="tone-fill" style="width:32%;background:#3B5BDB;"></div><div class="tone-thumb" style="left:32%;background:#3B5BDB;"></div></div></div>
+      <div class="tone-item"><div class="tone-label-row"><span style="color:#EEF2FF;">Technical depth</span><span style="color:#8896C8;">Adaptive</span></div><div class="tone-track"><div class="tone-fill" style="width:45%;background:#0C9E6E;"></div><div class="tone-thumb" style="left:45%;background:#0C9E6E;"></div></div></div>
+    </div>
+    <!-- Principles -->
+    <div class="section-header animate">
+      <div class="label" style="color:#3B5BDB;">Design principles</div>
+      <h2 style="color:#EEF2FF;">Why it looks this way</h2>
+    </div>
+    <div class="grid-2 animate delay-1" style="margin-bottom:48px;">
+      <div class="principle-card"><h4>Signal over noise</h4><p>Blue reads as intelligence and clarity — not surveillance. Paired with warm whites, not cold grays.</p></div>
+      <div class="principle-card"><h4>Sentiment-coded</h4><p>Green = positive, Amber = neutral. Never red. The product should make you feel good, not anxious.</p></div>
+      <div class="principle-card"><h4>Widget-first</h4><p>Every decision asks: does this look good embedded on someone else's site? Shadow DOM isolation — never break the host.</p></div>
+      <div class="principle-card"><h4>Breathing room</h4><p>Mentions need space to be read and trusted. Dense UI kills credibility. Each card is proof, not a data point.</p></div>
+    </div>
+    <!-- Keywords -->
+    <div class="section-header animate">
+      <div class="label" style="color:#3B5BDB;">Brand keywords</div>
+    </div>
+    <div class="tags animate delay-1">
+      <span class="tag" style="background:#141926;border-color:rgba(59,91,219,0.25);color:rgba(238,242,255,0.5);">Warm</span>
+      <span class="tag" style="background:#141926;border-color:rgba(59,91,219,0.25);color:rgba(238,242,255,0.5);">Signal</span>
+      <span class="tag" style="background:#141926;border-color:rgba(59,91,219,0.25);color:rgba(238,242,255,0.5);">Organic proof</span>
+      <span class="tag" style="background:#141926;border-color:rgba(59,91,219,0.25);color:rgba(238,242,255,0.5);">Automatic</span>
+      <span class="tag" style="background:#141926;border-color:rgba(59,91,219,0.25);color:rgba(238,242,255,0.5);">Founder-friendly</span>
+      <span class="tag" style="background:#141926;border-color:rgba(59,91,219,0.25);color:rgba(238,242,255,0.5);">Zero manual work</span>
+      <span class="tag" style="background:#141926;border-color:rgba(59,91,219,0.25);color:rgba(238,242,255,0.5);">Live</span>
+      <span class="tag" style="background:#141926;border-color:rgba(59,91,219,0.25);color:rgba(238,242,255,0.5);">Embed-first</span>
+      <span class="tag" style="background:#141926;border-color:rgba(59,91,219,0.25);color:rgba(238,242,255,0.5);">No noise</span>
+    </div>
+    <div style="height:80px;"></div>
+  </div>
+</div>
+<!-- ═══════════════════════════════════════════════════════
+     THEME 3 — DENTAL
+═══════════════════════════════════════════════════════ -->
+<div id="dental" class="theme-panel">
+  <div class="hero">
+    <div class="section-wrap" style="position:relative;">
+      <span class="hero-eyebrow animate">Your neighborhood practice</span>
+      <h1 class="hero-headline animate delay-1">You deserve care from<br>people who know <em>your name.</em></h1>
+      <p class="hero-body animate delay-2">Four Dallas locations. Same warmth at all of them. We're not a dental chain — we're your neighbors, and we treat you like it.</p>
+      <button class="btn-primary animate delay-3">Book your visit</button>
+    </div>
+  </div>
+  <!-- Location chips -->
+  <div style="background:#F5EFE6;padding:24px 0;border-top:1px solid rgba(0,0,0,0.06);border-bottom:1px solid rgba(0,0,0,0.06);">
+    <div class="section-wrap" style="padding-top:0;padding-bottom:0;">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#9CA3AF;font-family:'DM Sans',sans-serif;margin-right:8px;">Locations</span>
+        <div class="loc-chip"><div class="loc-dot" style="background:#2D6A4F;"></div>Downtown Dallas</div>
+        <div class="loc-chip"><div class="loc-dot" style="background:#40916C;"></div>Dallas Uptown</div>
+        <div class="loc-chip"><div class="loc-dot" style="background:#1B4332;"></div>Plano North</div>
+        <div class="loc-chip"><div class="loc-dot" style="background:#C9A84C;"></div>Frisco</div>
+      </div>
+    </div>
+  </div>
+  <div class="section-wrap">
+    <!-- Colors -->
+    <div class="section-header animate">
+      <div class="label">Color system</div>
+      <h2>Forest green + gold on cream</h2>
+    </div>
+    <div class="grid-4" style="margin-bottom:48px;">
+      <div class="swatch-block animate delay-1"><div class="swatch-fill" style="background:#1B4332;"></div><div class="swatch-info"><div class="swatch-name">Forest</div><div class="swatch-hex">#1B4332</div><div class="swatch-role">Primary</div></div></div>
+      <div class="swatch-block animate delay-2"><div class="swatch-fill" style="background:#2D6A4F;"></div><div class="swatch-info"><div class="swatch-name">Forest Light</div><div class="swatch-hex">#2D6A4F</div><div class="swatch-role">Hover states</div></div></div>
+      <div class="swatch-block animate delay-3"><div class="swatch-fill" style="background:#40916C;"></div><div class="swatch-info"><div class="swatch-name">Forest Muted</div><div class="swatch-hex">#40916C</div><div class="swatch-role">Accents · icons</div></div></div>
+      <div class="swatch-block animate delay-4"><div class="swatch-fill" style="background:#C9A84C;"></div><div class="swatch-info"><div class="swatch-name">Gold</div><div class="swatch-hex">#C9A84C</div><div class="swatch-role">Labels · badges</div></div></div>
+      <div class="swatch-block animate"><div class="swatch-fill" style="background:#E2C97E;"></div><div class="swatch-info"><div class="swatch-name">Gold Light</div><div class="swatch-hex">#E2C97E</div><div class="swatch-role">Light accent</div></div></div>
+      <div class="swatch-block animate delay-1"><div class="swatch-fill" style="background:#FFFBF5;border:1px solid #E2D9C8;"></div><div class="swatch-info"><div class="swatch-name">Cream</div><div class="swatch-hex">#FFFBF5</div><div class="swatch-role">Page canvas</div></div></div>
+      <div class="swatch-block animate delay-2"><div class="swatch-fill" style="background:#F5EFE6;"></div><div class="swatch-info"><div class="swatch-name">Cream Dark</div><div class="swatch-hex">#F5EFE6</div><div class="swatch-role">Section bg</div></div></div>
+      <div class="swatch-block animate delay-3"><div class="swatch-fill" style="background:#1A1A1A;"></div><div class="swatch-info"><div class="swatch-name">Charcoal</div><div class="swatch-hex">#1A1A1A</div><div class="swatch-role">Body text</div></div></div>
+    </div>
+    <div class="divider-line" style="background:#1A1A1A;margin-bottom:48px;"></div>
+    <!-- Typography -->
+    <div class="section-header animate">
+      <div class="label">Typography</div>
+      <h2>Cormorant Garamond + DM Sans</h2>
+    </div>
+    <div class="type-specimen animate delay-1" style="margin-bottom:12px;">
+      <div class="type-label-style" style="font-size:10px;margin-bottom:10px;">Display · Cormorant Garamond · 600</div>
+      <div class="type-display" style="font-size:36px;font-weight:600;line-height:1.0;color:#1B4332;">Premium care, personal touch.<br><em style="color:#40916C;">Your neighborhood practice.</em></div>
+    </div>
+    <div class="type-specimen animate delay-2" style="margin-bottom:12px;">
+      <div class="type-label-style" style="font-size:10px;margin-bottom:10px;">Body · DM Sans · 400</div>
+      <div class="type-body" style="font-size:16px;line-height:1.75;">Compassionate, modern dentistry for the whole family — without the corporate feel. We know your name, your history, and your kids.</div>
+    </div>
+    <div class="type-specimen animate delay-3">
+      <div class="type-label-style" style="font-size:10px;margin-bottom:10px;">Section label · DM Sans · 600 · 0.2em tracking</div>
+      <div class="type-label-style" style="font-size:12px;letter-spacing:0.2em;">Our Locations · About Our Practice · Patient Stories</div>
+    </div>
+    <div class="divider-line" style="background:#1A1A1A;margin:48px 0;"></div>
+    <!-- Voice -->
+    <div class="section-header animate">
+      <div class="label">Brand voice</div>
+      <h2>Premium, personal, community-first</h2>
+    </div>
+    <div class="voice-row animate delay-1">
+      <div class="voice-card">
+        <h4><span class="voice-dot" style="background:#1B4332;"></span>It is</h4>
+        <ul>
+          <li>Warmly personal</li>
+          <li>Premium without being cold</li>
+          <li>Community-rooted</li>
+          <li>Quietly authoritative</li>
+          <li>Welcoming to families</li>
+        </ul>
+      </div>
+      <div class="voice-card">
+        <h4><span class="voice-dot" style="background:#9CA3AF;"></span>It's not</h4>
+        <ul>
+          <li>Sterile or clinical</li>
+          <li>Corporate chain energy</li>
+          <li>Medical jargon-heavy</li>
+          <li>Discount or budget-coded</li>
+          <li>Impersonal or transactional</li>
+        </ul>
+      </div>
+    </div>
+    <div class="animate delay-2" style="margin-bottom:48px;">
+      <div class="tone-item"><div class="tone-label-row"><span>Warmth</span><span style="color:#9CA3AF;">Very High</span></div><div class="tone-track"><div class="tone-fill" style="width:90%;background:#1B4332;"></div><div class="tone-thumb" style="left:90%;background:#1B4332;border-color:#FFFBF5;"></div></div></div>
+      <div class="tone-item"><div class="tone-label-row"><span>Premium feel</span><span style="color:#9CA3AF;">High</span></div><div class="tone-track"><div class="tone-fill" style="width:82%;background:#C9A84C;"></div><div class="tone-thumb" style="left:82%;background:#C9A84C;border-color:#FFFBF5;"></div></div></div>
+      <div class="tone-item"><div class="tone-label-row"><span>Formality</span><span style="color:#9CA3AF;">Medium</span></div><div class="tone-track"><div class="tone-fill" style="width:50%;background:#1B4332;"></div><div class="tone-thumb" style="left:50%;background:#1B4332;border-color:#FFFBF5;"></div></div></div>
+      <div class="tone-item"><div class="tone-label-row"><span>Community</span><span style="color:#9CA3AF;">Very High</span></div><div class="tone-track"><div class="tone-fill" style="width:88%;background:#40916C;"></div><div class="tone-thumb" style="left:88%;background:#40916C;border-color:#FFFBF5;"></div></div></div>
+    </div>
+  </div>
+  <!-- Dark section -->
+  <div class="section-dark">
+    <div class="section-wrap">
+      <div class="section-header animate">
+        <div class="label">Motion & animation</div>
+        <h2>Spring-eased, staggered reveals</h2>
+      </div>
+      <div style="border-radius:14px;border:1px solid rgba(255,251,245,0.08);padding:4px 16px;margin-bottom:40px;" class="animate delay-1">
+        <div class="motion-row"><span class="motion-name">fadeInUp</span><span class="motion-desc">Opacity 0→1 · translateY 30→0 — scroll reveals</span><span class="motion-dur">0.8s</span></div>
+        <div class="motion-row"><span class="motion-name">scaleIn</span><span class="motion-desc">Scale 0.92→1 · opacity — card entrance</span><span class="motion-dur">0.7s</span></div>
+        <div class="motion-row"><span class="motion-name">slideInLeft</span><span class="motion-desc">translateX -40→0 · opacity — feature blocks</span><span class="motion-dur">0.8s</span></div>
+        <div class="motion-row"><span class="motion-name">shimmer</span><span class="motion-desc">Background-position sweep — button hover</span><span class="motion-dur">3s ∞</span></div>
+        <div class="motion-row"><span class="motion-name">Card hover</span><span class="motion-desc">Lift -8px · green-tinted shadow expansion</span><span class="motion-dur">spring</span></div>
+      </div>
+      <!-- Design Principles -->
+      <div class="section-header animate">
+        <div class="label">Design principles</div>
+        <h2>Why it looks this way</h2>
+      </div>
+      <div class="grid-2 animate delay-1" style="margin-bottom:48px;">
+        <div class="principle-card"><h4>Forest over clinical blue</h4><p>Green conveys health, nature, and trust — a break from every other dental brand's sterile blues.</p></div>
+        <div class="principle-card"><h4>Grain + green shadows</h4><p>SVG noise at 0.03 opacity and forest-tinted shadows prevent flat digital feel. Tactile warmth on screen.</p></div>
+        <div class="principle-card"><h4>Cormorant for authority</h4><p>Serif headlines signal premium care and longevity. DM Sans body copy keeps it modern for all ages.</p></div>
+        <div class="principle-card"><h4>No sharp corners</h4><p>Everything from buttons to cards uses rounded-2xl to rounded-full. Softness is a brand value.</p></div>
+      </div>
+      <!-- Keywords -->
+      <div class="section-header animate">
+        <div class="label">Brand keywords</div>
+      </div>
+      <div class="tags animate delay-1">
+        <span class="tag">Warm</span>
+        <span class="tag">Premium</span>
+        <span class="tag">Community-first</span>
+        <span class="tag">Not clinical</span>
+        <span class="tag">Neighborhood</span>
+        <span class="tag">Forest green</span>
+        <span class="tag">Gold accents</span>
+        <span class="tag">Serif confidence</span>
+        <span class="tag">Tactile</span>
+        <span class="tag">Family-welcoming</span>
+      </div>
+      <div style="height:80px;"></div>
+    </div>
+  </div>
+</div>
+<script>
+  function showTheme(id, btn) {
+    document.querySelectorAll('.theme-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const panel = document.getElementById(id);
+    panel.querySelectorAll('.animate').forEach(el => {
+      el.style.animation = 'none';
+      el.offsetHeight;
+      el.style.animation = '';
+    });
+  }
+
+  function copyBrandMD(btn) {
+    const panel = document.querySelector('.theme-panel.active');
+    const id = panel.id;
+    const names = { maker: 'MakerPage', mention: 'MentionPulse', dental: 'Dental' };
+    const brandName = names[id] || id;
+    let md = `# ${brandName} — Brand System\n\n`;
+
+    // --- Colors ---
+    const swatches = panel.querySelectorAll('.swatch-block');
+    if (swatches.length) {
+      md += `## Color System\n\n`;
+      md += `| Swatch | Hex | Role |\n|--------|-----|------|\n`;
+      swatches.forEach(s => {
+        const name = s.querySelector('.swatch-name')?.textContent?.trim() || '';
+        const hex = s.querySelector('.swatch-hex')?.textContent?.trim() || '';
+        const role = s.querySelector('.swatch-role')?.textContent?.trim() || '';
+        md += `| ${name} | \`${hex}\` | ${role} |\n`;
+      });
+      md += `\n`;
+    }
+
+    // --- Typography ---
+    const typeSpecimens = panel.querySelectorAll('.type-specimen');
+    if (typeSpecimens.length) {
+      md += `## Typography\n\n`;
+      typeSpecimens.forEach(spec => {
+        const labelEl = spec.querySelector('[style*="uppercase"]') || spec.querySelector('.type-label-style');
+        const label = labelEl?.textContent?.trim() || '';
+        const sampleEl = spec.children[spec.children.length - 1];
+        const sample = sampleEl?.textContent?.trim() || '';
+        if (label) md += `**${label}**\n`;
+        if (sample && sample !== label) md += `> ${sample}\n`;
+        md += `\n`;
+      });
+    }
+
+    // --- Brand Voice ---
+    const voiceCards = panel.querySelectorAll('.voice-card');
+    if (voiceCards.length) {
+      md += `## Brand Voice\n\n`;
+      voiceCards.forEach(card => {
+        const heading = card.querySelector('h4')?.textContent?.trim() || '';
+        md += `### ${heading}\n\n`;
+        card.querySelectorAll('li').forEach(li => {
+          md += `- ${li.textContent.trim()}\n`;
+        });
+        md += `\n`;
+      });
+    }
+
+    // --- Tone ---
+    const toneItems = panel.querySelectorAll('.tone-item');
+    if (toneItems.length) {
+      md += `## Tone\n\n`;
+      md += `| Attribute | Level |\n|-----------|-------|\n`;
+      toneItems.forEach(item => {
+        const spans = item.querySelectorAll('.tone-label-row span');
+        const attr = spans[0]?.textContent?.trim() || '';
+        const level = spans[1]?.textContent?.trim() || '';
+        md += `| ${attr} | ${level} |\n`;
+      });
+      md += `\n`;
+    }
+
+    // --- Design Principles ---
+    const principles = panel.querySelectorAll('.principle-card');
+    if (principles.length) {
+      md += `## Design Principles\n\n`;
+      principles.forEach(card => {
+        const title = card.querySelector('h4')?.textContent?.trim() || '';
+        const desc = card.querySelector('p')?.textContent?.trim() || '';
+        md += `- **${title}** — ${desc}\n`;
+      });
+      md += `\n`;
+    }
+
+    // --- Motion (dental only) ---
+    const motionRows = panel.querySelectorAll('.motion-row');
+    if (motionRows.length) {
+      md += `## Motion & Animation\n\n`;
+      md += `| Name | Description | Duration |\n|------|-------------|----------|\n`;
+      motionRows.forEach(row => {
+        const name = row.querySelector('.motion-name')?.textContent?.trim() || '';
+        const desc = row.querySelector('.motion-desc')?.textContent?.trim() || '';
+        const dur = row.querySelector('.motion-dur')?.textContent?.trim() || '';
+        md += `| ${name} | ${desc} | ${dur} |\n`;
+      });
+      md += `\n`;
+    }
+
+    // --- Keywords ---
+    const tags = panel.querySelectorAll('.tag');
+    if (tags.length) {
+      md += `## Brand Keywords\n\n`;
+      const keywords = Array.from(tags).map(t => t.textContent.trim());
+      md += keywords.join(' · ') + `\n`;
+    }
+
+    navigator.clipboard.writeText(md).then(() => {
+      btn.classList.add('copied');
+      const svg = btn.querySelector('svg');
+      const origHTML = svg.outerHTML;
+      svg.outerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      const origText = btn.childNodes[btn.childNodes.length - 1];
+      origText.textContent = ' Copied!';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.querySelector('svg').outerHTML = origHTML;
+        btn.childNodes[btn.childNodes.length - 1].textContent = '\n    Copy as MD\n  ';
+      }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
