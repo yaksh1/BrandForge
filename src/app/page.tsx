@@ -4,6 +4,7 @@ import Problem from "@/components/landing/Problem";
 import Modes from "@/components/landing/Modes";
 import SocialProof from "@/components/landing/SocialProof";
 import Features from "@/components/landing/Features";
+import BrandHub from "@/components/landing/BrandHub";
 import AnimatedDemo from "@/components/landing/AnimatedDemo";
 import Comparison from "@/components/landing/Comparison";
 import Pricing from "@/components/landing/Pricing";
@@ -21,6 +22,7 @@ export default function Home() {
         <Modes />
         <SocialProof />
         <Features />
+        <BrandHub />
         <AnimatedDemo />
         <Comparison />
         <Pricing />

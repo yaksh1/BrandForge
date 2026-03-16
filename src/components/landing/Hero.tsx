@@ -85,10 +85,10 @@ export default function Hero() {
               transition: "all 0.7s cubic-bezier(0.16,1,0.3,1) 0.1s",
             }}
           >
-            Your complete brand system,
+            Your brand system,
             <br />
             <em style={{ color: "#40916C", fontStyle: "italic", fontWeight: 400 }}>
-              in 60 seconds.
+              beautifully done.
             </em>
           </h1>
 
@@ -129,8 +129,8 @@ export default function Hero() {
               Generate your brand
               <ArrowRight />
             </HeroButton>
-            <HeroButton href="#features">
-              See how it works
+            <HeroButton href="/examples.html" target="_blank">
+              See example brands
             </HeroButton>
           </div>
 
@@ -204,10 +204,12 @@ function HeroButton({
   children,
   primary,
   href,
+  target,
 }: {
   children: React.ReactNode;
   primary?: boolean;
   href?: string;
+  target?: string;
 }) {
   const [hovered, setHovered] = useState(false);
 
@@ -243,6 +245,8 @@ function HeroButton({
   return (
     <a
       href={href}
+      target={target}
+      rel={target === "_blank" ? "noopener noreferrer" : undefined}
       style={primary ? primaryStyle : secondaryStyle}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
